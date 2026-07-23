@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu PDI de Estudos</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Barra Lateral -->
+        <aside class="sidebar">
+            <h2>Meus Períodos</h2>
+            <div id="periods-list">
+                <!-- Os períodos e matérias serão injetados aqui pelo JavaScript -->
+            </div>
+        </aside>
+
+        <!-- Área Principal de Anotações -->
+        <main class="content">
+            <header>
+                <h1 id="subject-title">Selecione uma matéria</h1>
+                <button id="save-btn" class="hidden">Salvar Anotações</button>
+            </header>
+            
+            <div class="editor-container">
+                <textarea id="notes-area" class="hidden" placeholder="Comece a digitar os conceitos da aula aqui..."></textarea>
+            </div>
+            <div id="save-status" class="status-msg"></div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

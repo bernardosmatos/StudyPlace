@@ -3,33 +3,127 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Meu PDI de Estudos</title>
+    <title>StudyPlace Premium</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="container">
+    <div class="app">
         <!-- Barra Lateral -->
         <aside class="sidebar">
-            <h2>Meus Períodos</h2>
-            <div id="periods-list">
-                <!-- Os períodos e matérias serão injetados aqui pelo JavaScript -->
+            <div class="sidebar-logo">
+                <div class="logo-icon">SP</div>
+                <div class="logo-text">
+                    <span class="logo-title">StudyPlace</span>
+                    <span class="logo-sub">Workspace</span>
+                </div>
+            </div>
+
+            <div class="sidebar-user">
+                <div class="user-name">Meu Caderno</div>
+                <div class="user-role">Sincronizado na Nuvem</div>
+            </div>
+
+            <div class="sidebar-nav" id="periods-list"></div>
+
+            <div class="sidebar-bottom">
+                <button id="add-period-btn" class="form-input w-full" style="text-align: center; color: var(--gold); border-color: var(--gold-dim); cursor: pointer;">
+                    + Novo Período
+                </button>
             </div>
         </aside>
 
-        <!-- Área Principal de Anotações -->
-        <main class="content">
-            <header>
-                <h1 id="subject-title">Selecione uma matéria</h1>
-                <button id="save-btn" class="hidden">Salvar Anotações</button>
+        <!-- Área Principal -->
+        <main class="main">
+            <!-- Topbar -->
+            <header class="topbar">
+                <div class="topbar-breadcrumb">
+                    <span>Workspace</span>
+                    <span>/</span>
+                    <span class="current" id="breadcrumb-subject">Selecione uma matéria</span>
+                </div>
+                <div class="topbar-right">
+                    <button id="new-lecture-btn" class="topbar-btn hidden">+ Nova Aula</button>
+                    <button id="save-btn" class="topbar-btn primary hidden">Salvar Anotações</button>
+                </div>
             </header>
-            
-            <div class="editor-container">
-                <textarea id="notes-area" class="hidden" placeholder="Comece a digitar os conceitos da aula aqui..."></textarea>
+
+            <!-- Página de Conteúdo -->
+            <div class="page active">
+                <div class="page-header">
+                    <div class="page-eyebrow" id="subject-eyebrow">Matéria</div>
+                    <h1 class="page-title" id="subject-title">Nenhuma matéria selecionada</h1>
+                    
+                    <input type="text" id="lecture-title" class="form-input mt-16 hidden" style="font-size: 20px; font-family: var(--font-dm-serif); width: 100%; max-width: 600px;" placeholder="Ex: 23/07 - Nome da Aula">
+                </div>
+                
+                <!-- Lista de Aulas Anteriores -->
+                <div id="lectures-list" class="form-section hidden" style="padding: 24px;">
+                    <div class="form-section-title" style="font-size: 18px;">Aulas Anteriores</div>
+                    <div id="lectures-items" class="flex gap-16 mt-16" style="flex-wrap: wrap;"></div>
+                </div>
+
+                <!-- Editor de Texto -->
+                <div class="editor-wrapper">
+                    <!-- Toolbar de Formatação -->
+                    <div id="editor-toolbar" class="toolbar hidden">
+                        <!-- Formatação Básica -->
+                        <button class="toolbar-btn" type="button" onclick="formatarTexto('bold')" title="Negrito"><b>B</b></button>
+                        <button class="toolbar-btn" type="button" onclick="formatarTexto('italic')" title="Itálico"><i>I</i></button>
+                        <button class="toolbar-btn" type="button" onclick="formatarTexto('underline')" title="Sublinhado"><u>U</u></button>
+                        <button class="toolbar-btn" type="button" onclick="formatarTexto('strikeThrough')" title="Tachado"><s>S</s></button>
+                        
+                        <div class="toolbar-divider"></div>
+                        
+                        <!-- Alinhamentos -->
+                        <button class="toolbar-btn" type="button" onclick="formatarTexto('justifyLeft')" title="Alinhar à Esquerda">⇤</button>
+                        <button class="toolbar-btn" type="button" onclick="formatarTexto('justifyCenter')" title="Centralizar">⇥⇤</button>
+                        <button class="toolbar-btn" type="button" onclick="formatarTexto('justifyRight')" title="Alinhar à Direita">⇥</button>
+                        <button class="toolbar-btn" type="button" onclick="formatarTexto('justifyFull')" title="Justificar">≡</button>
+
+                        <div class="toolbar-divider"></div>
+
+                        <!-- Títulos e Marca Texto -->
+                        <button class="toolbar-btn" type="button" onclick="formatarTexto('formatBlock', 'H2')" title="Título">T1</button>
+                        <button class="toolbar-btn" type="button" onclick="formatarTexto('formatBlock', 'H3')" title="Subtítulo">T2</button>
+                        <button class="toolbar-btn" type="button" onclick="formatarTexto('insertUnorderedList')" title="Lista">📋</button>
+                        <button class="toolbar-btn" type="button" onclick="formatarTexto('backColor', 'rgba(201,168,76,0.3)')" title="Marca-texto Dourado">🖍️</button>
+                        
+                        <div class="toolbar-divider"></div>
+
+                        <!-- Imagens -->
+                        <button class="toolbar-btn" type="button" onclick="document.getElementById('image-upload').click()" title="Inserir Imagem Redimensionável">🖼️</button>
+                        <input type="file" id="image-upload" accept="image/*" class="hidden" onchange="inserirImagem(event)">
+
+                        <!-- Ferramenta de Seleção Paint -->
+                        <button class="toolbar-btn" type="button" id="btn-select-tool" onclick="toggleSelectionMode()" title="Ferramenta de Seleção (Estilo Paint)">⬚</button>
+
+                        <!-- Menu Suspenso de Fórmulas -->
+                        <div class="dropdown-container">
+                            <button class="toolbar-btn" type="button" id="btn-formulas" onclick="toggleFormulaMenu(event)" title="Inserir Fórmula">∑</button>
+                            <div id="formula-menu" class="dropdown-menu hidden" onmousedown="event.preventDefault()">
+                                <div class="dropdown-item" onclick="inserirTemplateMath('fracao')">➗ Divisão / Fração</div>
+                                <div class="dropdown-item" onclick="inserirTemplateMath('raiz')">√ Raiz Quadrada</div>
+                                <div class="dropdown-item" onclick="inserirTemplateMath('integral')">∫ Integral</div>
+                                <div class="dropdown-item" onclick="inserirTemplateMath('somatorio')">∑ Somatório</div>
+                                <div class="dropdown-divider"></div>
+                                <div class="dropdown-item" onclick="inserirTemplateMath('capm')">📈 Precificação (CAPM)</div>
+                                <div class="dropdown-item" onclick="inserirTemplateMath('markowitz')">📊 Retorno (Markowitz)</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Área de Digitação -->
+                    <div id="notes-area" class="hidden" contenteditable="true" data-placeholder="Comece a digitar os conceitos da aula aqui..."></div>
+                </div>
+                
+                <div id="save-status" class="status-msg mt-16" style="text-align: right; color: var(--success); font-weight: 500;"></div>
             </div>
-            <div id="save-status" class="status-msg"></div>
         </main>
     </div>
 
-    <script src="script.js"></script>
+    <script type="module" src="script.js"></script>
 </body>
 </html>

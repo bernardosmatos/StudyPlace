@@ -11,7 +11,6 @@
 </head>
 <body>
     <div class="app">
-        <!-- Barra Lateral -->
         <aside class="sidebar">
             <div class="sidebar-logo">
                 <div class="logo-icon">SP</div>
@@ -35,9 +34,7 @@
             </div>
         </aside>
 
-        <!-- Área Principal -->
         <main class="main">
-            <!-- Topbar -->
             <header class="topbar">
                 <div class="topbar-breadcrumb">
                     <span>Workspace</span>
@@ -50,7 +47,6 @@
                 </div>
             </header>
 
-            <!-- Página de Conteúdo -->
             <div class="page active">
                 <div class="page-header">
                     <div class="page-eyebrow" id="subject-eyebrow">Matéria</div>
@@ -59,50 +55,81 @@
                     <input type="text" id="lecture-title" class="form-input mt-16 hidden" style="font-size: 20px; font-family: var(--font-dm-serif); width: 100%; max-width: 600px;" placeholder="Ex: 23/07 - Nome da Aula">
                 </div>
                 
-                <!-- Lista de Aulas Anteriores -->
                 <div id="lectures-list" class="form-section hidden" style="padding: 24px;">
                     <div class="form-section-title" style="font-size: 18px;">Aulas Anteriores</div>
                     <div id="lectures-items" class="flex gap-16 mt-16" style="flex-wrap: wrap;"></div>
                 </div>
 
-                <!-- Editor de Texto -->
                 <div class="editor-wrapper">
-                    <!-- Toolbar de Formatação -->
                     <div id="editor-toolbar" class="toolbar hidden">
-                        <!-- Formatação Básica -->
+                        <select class="toolbar-select" onchange="formatarTexto('fontName', this.value)" title="Família da Fonte">
+                            <option value="var(--font-dm-sans)">Padrão (DM Sans)</option>
+                            <option value="var(--font-dm-serif)">Serifada (DM Serif)</option>
+                            <option value="monospace">Máquina (Código)</option>
+                        </select>
+                        <select class="toolbar-select" onchange="formatarTexto('fontSize', this.value)" title="Tamanho da Fonte">
+                            <option value="3">Tamanho: Normal</option>
+                            <option value="1">Tamanho: Pequeno</option>
+                            <option value="5">Tamanho: Grande</option>
+                            <option value="7">Tamanho: Enorme</option>
+                        </select>
+                        
+                        <div class="toolbar-divider"></div>
+
+                        <input type="color" class="toolbar-color" onchange="formatarTexto('foreColor', this.value)" title="Cor do Texto" value="#FAFAF8">
+                        <input type="color" class="toolbar-color" onchange="formatarTexto('backColor', this.value)" title="Cor de Fundo (Marca-texto)" value="#C9A84C">
+
+                        <div class="toolbar-divider"></div>
+
                         <button class="toolbar-btn" type="button" onclick="formatarTexto('bold')" title="Negrito"><b>B</b></button>
                         <button class="toolbar-btn" type="button" onclick="formatarTexto('italic')" title="Itálico"><i>I</i></button>
                         <button class="toolbar-btn" type="button" onclick="formatarTexto('underline')" title="Sublinhado"><u>U</u></button>
                         <button class="toolbar-btn" type="button" onclick="formatarTexto('strikeThrough')" title="Tachado"><s>S</s></button>
-                        
-                        <div class="toolbar-divider"></div>
-                        
-                        <!-- Alinhamentos -->
-                        <button class="toolbar-btn" type="button" onclick="formatarTexto('justifyLeft')" title="Alinhar à Esquerda">⇤</button>
-                        <button class="toolbar-btn" type="button" onclick="formatarTexto('justifyCenter')" title="Centralizar">⇥⇤</button>
-                        <button class="toolbar-btn" type="button" onclick="formatarTexto('justifyRight')" title="Alinhar à Direita">⇥</button>
-                        <button class="toolbar-btn" type="button" onclick="formatarTexto('justifyFull')" title="Justificar">≡</button>
+                        <button class="toolbar-btn" type="button" onclick="formatarTexto('subscript')" title="Subscrito">X₂</button>
+                        <button class="toolbar-btn" type="button" onclick="formatarTexto('superscript')" title="Sobrescrito">X²</button>
 
                         <div class="toolbar-divider"></div>
 
-                        <!-- Títulos e Marca Texto -->
-                        <button class="toolbar-btn" type="button" onclick="formatarTexto('formatBlock', 'H2')" title="Título">T1</button>
-                        <button class="toolbar-btn" type="button" onclick="formatarTexto('formatBlock', 'H3')" title="Subtítulo">T2</button>
-                        <button class="toolbar-btn" type="button" onclick="formatarTexto('insertUnorderedList')" title="Lista">📋</button>
-                        <button class="toolbar-btn" type="button" onclick="formatarTexto('backColor', 'rgba(201,168,76,0.3)')" title="Marca-texto Dourado">🖍️</button>
+                        <button class="toolbar-btn" type="button" onclick="formatarTexto('formatBlock', 'H2')" title="Título 1">T1</button>
+                        <button class="toolbar-btn" type="button" onclick="formatarTexto('formatBlock', 'H3')" title="Título 2">T2</button>
+                        <button class="toolbar-btn" type="button" onclick="formatarTexto('formatBlock', 'blockquote')" title="Bloco de Citação">❝</button>
+                        <button class="toolbar-btn" type="button" onclick="formatarTexto('formatBlock', 'pre')" title="Bloco de Código">&lt;/&gt;</button>
                         
                         <div class="toolbar-divider"></div>
 
-                        <!-- Imagens -->
-                        <button class="toolbar-btn" type="button" onclick="document.getElementById('image-upload').click()" title="Inserir Imagem Redimensionável">🖼️</button>
+                        <button class="toolbar-btn" type="button" onclick="formatarTexto('justifyLeft')" title="Esquerda">⇤</button>
+                        <button class="toolbar-btn" type="button" onclick="formatarTexto('justifyCenter')" title="Centro">⇥⇤</button>
+                        <button class="toolbar-btn" type="button" onclick="formatarTexto('justifyRight')" title="Direita">⇥</button>
+                        <button class="toolbar-btn" type="button" onclick="formatarTexto('outdent')" title="Diminuir Recuo">↤</button>
+                        <button class="toolbar-btn" type="button" onclick="formatarTexto('indent')" title="Aumentar Recuo">↦</button>
+                        
+                        <div class="toolbar-divider"></div>
+
+                        <button class="toolbar-btn" type="button" onclick="formatarTexto('insertUnorderedList')" title="Lista com Marcadores">●</button>
+                        <button class="toolbar-btn" type="button" onclick="formatarTexto('insertOrderedList')" title="Lista Numerada">1.</button>
+                        <button class="toolbar-btn" type="button" onclick="inserirChecklist()" title="Inserir To-Do List (Checklist)">☑</button>
+
+                        <div class="toolbar-divider"></div>
+
+                        <button class="toolbar-btn" type="button" onclick="inserirLink()" title="Inserir Link (URL)">🔗</button>
+                        <button class="toolbar-btn" type="button" onclick="formatarTexto('insertHorizontalRule')" title="Linha Divisória Hozirontal">―</button>
+                        <button class="toolbar-btn" type="button" onclick="document.getElementById('image-upload').click()" title="Inserir Imagem">🖼️</button>
                         <input type="file" id="image-upload" accept="image/*" class="hidden" onchange="inserirImagem(event)">
 
-                        <!-- Ferramenta de Seleção Paint -->
-                        <button class="toolbar-btn" type="button" id="btn-select-tool" onclick="toggleSelectionMode()" title="Ferramenta de Seleção (Estilo Paint)">⬚</button>
+                        <div class="toolbar-divider"></div>
 
-                        <!-- Menu Suspenso de Fórmulas -->
                         <div class="dropdown-container">
-                            <button class="toolbar-btn" type="button" id="btn-formulas" onclick="toggleFormulaMenu(event)" title="Inserir Fórmula">∑</button>
+                            <button class="toolbar-btn" type="button" onclick="toggleShapesMenu(event)" title="Inserir Formas">🔲</button>
+                            <div id="shapes-menu" class="dropdown-menu hidden" onmousedown="event.preventDefault()">
+                                <div class="dropdown-item" onclick="inserirForma('quadrado')"><span style="color:var(--gold);">⬛</span> Quadrado</div>
+                                <div class="dropdown-item" onclick="inserirForma('circulo')"><span style="color:var(--gold);">⚫</span> Círculo</div>
+                                <div class="dropdown-item" onclick="inserirForma('triangulo')"><span style="color:var(--gold);">▲</span> Triângulo</div>
+                                <div class="dropdown-item" onclick="inserirForma('linha')"><span style="color:var(--gold);">➖</span> Linha Reta</div>
+                            </div>
+                        </div>
+
+                        <div class="dropdown-container">
+                            <button class="toolbar-btn" type="button" onclick="toggleFormulaMenu(event)" title="Inserir Fórmula">∑</button>
                             <div id="formula-menu" class="dropdown-menu hidden" onmousedown="event.preventDefault()">
                                 <div class="dropdown-item" onclick="inserirTemplateMath('fracao')">➗ Divisão / Fração</div>
                                 <div class="dropdown-item" onclick="inserirTemplateMath('raiz')">√ Raiz Quadrada</div>
@@ -113,15 +140,30 @@
                                 <div class="dropdown-item" onclick="inserirTemplateMath('markowitz')">📊 Retorno (Markowitz)</div>
                             </div>
                         </div>
+
+                        <div class="toolbar-divider"></div>
+                        <button class="toolbar-btn" type="button" id="btn-lines" onclick="toggleRuledLines()" title="Alternar Linhas de Caderno">📓</button>
+                        <button class="toolbar-btn" type="button" id="btn-select-tool" onclick="toggleSelectionMode()" title="Ferramenta de Seleção (Estilo Paint)">⬚</button>
+
                     </div>
 
-                    <!-- Área de Digitação -->
                     <div id="notes-area" class="hidden" contenteditable="true" data-placeholder="Comece a digitar os conceitos da aula aqui..."></div>
                 </div>
                 
                 <div id="save-status" class="status-msg mt-16" style="text-align: right; color: var(--success); font-weight: 500;"></div>
             </div>
         </main>
+    </div>
+
+    <div id="custom-modal" class="modal-overlay hidden">
+        <div class="modal-box">
+            <h3 id="modal-title" class="modal-title">Título do Modal</h3>
+            <input type="text" id="modal-input" class="form-input w-full mb-16" placeholder="Digite aqui...">
+            <div class="modal-actions">
+                <button id="modal-cancel" class="topbar-btn">Cancelar</button>
+                <button id="modal-confirm" class="topbar-btn primary">Confirmar</button>
+            </div>
+        </div>
     </div>
 
     <script type="module" src="script.js"></script>

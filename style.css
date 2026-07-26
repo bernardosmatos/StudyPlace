@@ -28,7 +28,7 @@ body { font-family: var(--font-dm-sans), sans-serif; background: var(--black); c
 .app { display: flex; min-height: 100vh; }
 
 /* ── SIDEBAR E MENU ── */
-.sidebar { width: 280px; min-height: 100vh; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; position: fixed; top: 0; left: 0; z-index: 100; padding: 0 0 24px; }
+.sidebar { width: 280px; min-height: 100vh; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; position: fixed; top: 0; left: 0; z-index: 100; padding: 0 0 24px; transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
 .sidebar-logo { padding: 32px 24px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 14px; }
 .logo-icon { width: 44px; height: 44px; background: var(--gold); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-family: var(--font-dm-serif), serif; font-size: 18px; color: var(--black); font-weight: 700; flex-shrink: 0; }
 .logo-text { display: flex; flex-direction: column; line-height: 1.2; }
@@ -62,7 +62,7 @@ body { font-family: var(--font-dm-sans), sans-serif; background: var(--black); c
 .sidebar-bottom { padding: 0 16px; margin-top: 16px; }
 
 /* ── MAIN CONTENT ── */
-.main { margin-left: 280px; flex: 1; display: flex; flex-direction: column; }
+.main { margin-left: 280px; flex: 1; display: flex; flex-direction: column; transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
 .topbar { height: 70px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 36px; gap: 16px; position: sticky; top: 0; z-index: 50; }
 .topbar-breadcrumb { display: flex; align-items: center; gap: 10px; font-size: 15px; color: var(--text-muted); }
 .topbar-breadcrumb .current { color: var(--text-primary); font-weight: 500; }
@@ -73,7 +73,7 @@ body { font-family: var(--font-dm-sans), sans-serif; background: var(--black); c
 .topbar-btn.primary { background: var(--gold); color: var(--black); border-color: var(--gold); font-weight: 600; }
 .topbar-btn.primary:hover { background: var(--gold-light); }
 
-/* ── PAGE CONTENT ── */
+/* ── PAGE CONTENT E MODAIS ── */
 .page { padding: 40px; display: none; }
 .page.active { display: block; animation: fadeIn 0.3s ease; }
 .page-header { margin-bottom: 36px; }
@@ -82,27 +82,34 @@ body { font-family: var(--font-dm-sans), sans-serif; background: var(--black); c
 
 .form-section { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 32px; margin-bottom: 24px; }
 .form-section-title { font-family: var(--font-dm-serif), serif; font-size: 22px; color: var(--text-primary); margin-bottom: 6px; }
-.form-input { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; color: var(--text-primary); font-family: var(--font-dm-sans), sans-serif; font-size: 16px; transition: border-color 0.15s; outline: none; }
-.form-input:focus { border-color: var(--gold-dim); box-shadow: 0 0 0 2px rgba(201,168,76,0.08); }
+.form-input, .form-textarea { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; color: var(--text-primary); font-family: var(--font-dm-sans), sans-serif; font-size: 16px; transition: border-color 0.15s; outline: none; }
+.form-textarea { resize: vertical; min-height: 120px; }
+.form-input:focus, .form-textarea:focus { border-color: var(--gold-dim); box-shadow: 0 0 0 2px rgba(201,168,76,0.08); }
 
-.badge { display: inline-flex; align-items: center; padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 600; letter-spacing: 0.04em; cursor: pointer; transition: 0.2s; border: 1px solid var(--border); background: var(--surface2); color: var(--text-secondary); }
-.badge:hover, .badge.active { background: rgba(201,168,76,0.15); color: var(--gold); border-color: var(--gold); }
-
-/* ── ABA MODAL ── */
 .modal-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.8); display: flex; align-items: center; justify-content: center; z-index: 10000; backdrop-filter: blur(4px); }
 .modal-box { background: var(--surface); border: 1px solid var(--border-strong); border-radius: 16px; padding: 32px; width: 100%; max-width: 420px; box-shadow: 0 24px 48px rgba(0,0,0,0.5); }
 .modal-title { font-family: var(--font-dm-serif), serif; font-size: 24px; color: var(--text-primary); margin-bottom: 24px; }
 .modal-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; }
 
+/* ── LISTA DE AULAS ORGANIZADA (CARDS) ── */
+.lectures-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; margin-top: 16px; }
+.lecture-card { background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; padding: 16px; cursor: pointer; transition: all 0.2s; display: flex; flex-direction: column; gap: 8px; }
+.lecture-card:hover, .lecture-card.active { border-color: var(--gold); background: rgba(201,168,76,0.05); transform: translateY(-2px); box-shadow: 0 8px 16px rgba(0,0,0,0.3); }
+.lecture-time { font-size: 12px; color: var(--gold-dim); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; display: flex; justify-content: space-between; align-items: center;}
+.lecture-name { font-size: 15px; color: var(--text-primary); font-weight: 500; }
+
 /* ── EDITOR DE TEXTO & TOOLBAR AVANÇADA ── */
 .editor-wrapper { display: flex; flex-direction: column; width: 100%; flex: 1; }
-.toolbar { display: flex; flex-wrap: wrap; gap: 8px; background-color: var(--surface2); padding: 12px; border: 1px solid var(--border); border-radius: 14px 14px 0 0; border-bottom: none; align-items: center; width: 100%; }
-.toolbar-btn { background-color: transparent; color: var(--text-secondary); border: 1px solid transparent; padding: 6px 12px; border-radius: 6px; font-size: 16px; cursor: pointer; transition: 0.2s; font-family: inherit; }
+
+/* REVISÃO: Grupos de ferramentas para organização visual */
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px; background-color: var(--surface2); padding: 12px; border: 1px solid var(--border); border-radius: 14px 14px 0 0; border-bottom: none; align-items: center; width: 100%; }
+.toolbar-group { display: flex; align-items: center; gap: 4px; padding: 4px; background: rgba(201,168,76,0.03); border-radius: 8px; border: 1px solid rgba(201,168,76,0.1); }
+.toolbar-divider { width: 1px; height: 20px; background-color: var(--border); margin: 0 4px; display: none; /* Omitido pois o grupo resolve visualmente */ }
+
+.toolbar-btn { background-color: transparent; color: var(--text-secondary); border: 1px solid transparent; padding: 6px 10px; border-radius: 6px; font-size: 16px; cursor: pointer; transition: 0.2s; font-family: inherit; }
 .toolbar-btn:hover { background-color: var(--surface3); color: var(--gold-light); border-color: var(--border); }
 .toolbar-btn.active-tool { background-color: var(--gold-dim); color: var(--white); border-color: var(--gold); }
-.toolbar-divider { width: 1px; height: 24px; background-color: var(--border); margin: 0 4px; }
 
-/* Estilização dos Inputs e Selects do Toolbar */
 .toolbar-select { background: transparent; border: 1px solid var(--border); color: var(--text-secondary); border-radius: 6px; padding: 6px 8px; font-family: inherit; cursor: pointer; outline: none; transition: 0.2s; }
 .toolbar-select:hover { border-color: var(--gold-dim); color: var(--text-primary); }
 .toolbar-select option { background: var(--surface2); color: var(--text-primary); }
@@ -111,25 +118,16 @@ body { font-family: var(--font-dm-sans), sans-serif; background: var(--black); c
 .toolbar-color::-webkit-color-swatch { border: 1px solid var(--border); border-radius: 6px; }
 .toolbar-color:hover::-webkit-color-swatch { border-color: var(--gold); }
 
-/* ÁREA DE ANOTAÇÕES E EFEITOS */
 #notes-area { position: relative; background-color: var(--surface); border: 1px solid var(--border); border-radius: 0 0 14px 14px; padding: 30px; color: var(--text-primary); font-size: 1.1rem; line-height: 1.8; outline: none; min-height: 400px; width: 100%; overflow-y: auto; overflow-x: hidden; transition: border-color 0.2s; }
 #notes-area:focus { border-color: var(--gold); }
 #notes-area[contenteditable]:empty::before { content: attr(data-placeholder); color: var(--text-muted); cursor: text; }
 
-/* Efeito Caderno (Notebook Lines) */
-.ruled-lines {
-    background-image: repeating-linear-gradient(transparent, transparent 31px, var(--border) 31px, var(--border) 32px) !important;
-    background-attachment: local !important;
-    line-height: 32px !important;
-}
-
-/* Blocos de Citação e Código inseridos pelo Editor */
+.ruled-lines { background-image: repeating-linear-gradient(transparent, transparent 31px, var(--border) 31px, var(--border) 32px) !important; background-attachment: local !important; line-height: 32px !important; }
 blockquote { border-left: 4px solid var(--gold); padding: 12px 16px; margin: 16px 0; background: rgba(201,168,76,0.05); border-radius: 0 8px 8px 0; font-style: italic; color: var(--text-secondary); }
 pre { background: var(--surface2); padding: 16px; border-radius: 8px; border: 1px solid var(--border); font-family: monospace; font-size: 14px; color: var(--info); overflow-x: auto; margin: 16px 0; }
 hr { border: none; height: 1px; background: var(--border-strong); margin: 24px 0; }
 a { color: var(--info); text-decoration: underline; cursor: pointer; }
 
-/* Imagens e Formas Redimensionáveis */
 .img-wrapper, .shape-wrapper { display: inline-block; resize: both; overflow: hidden; max-width: 100%; border: 1px dashed transparent; margin: 10px 0; vertical-align: middle; }
 .img-wrapper:hover, .shape-wrapper:hover { border-color: var(--gold-dim); }
 .img-wrapper img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; display: block; border-radius: 6px; }
@@ -141,7 +139,6 @@ a { color: var(--info); text-decoration: underline; cursor: pointer; }
 .dropdown-item:hover { background: rgba(201,168,76,0.1); color: var(--gold-light); }
 .dropdown-divider { height: 1px; background: var(--border); margin: 6px 0; }
 
-/* ── CAIXAS MATEMÁTICAS ── */
 .math-block { display: inline-flex; align-items: center; background: rgba(201,168,76,0.05); border: 1px solid rgba(201,168,76,0.2); border-radius: 6px; padding: 2px 6px; margin: 0 4px; vertical-align: middle; font-family: var(--font-dm-sans); }
 .math-fraction { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 6px; user-select: none; position: relative; }
 .math-num, .math-den, .math-input { min-width: 24px; text-align: center; outline: none; padding: 2px 6px; color: var(--gold-light); font-weight: 500; background: var(--surface); border: 1px dashed var(--gold-dim); border-radius: 4px; font-size: 14px; }
@@ -159,7 +156,10 @@ a { color: var(--info); text-decoration: underline; cursor: pointer; }
 .paint-selection-group.active-paint-selection .rotate-handle { display: flex; }
 .paint-selection-group .rotate-handle:active { cursor: grabbing; }
 
-/* Impede a seleção de texto azul nativa quando a ferramenta está ativa */
 .no-select, .no-select * { user-select: none !important; }
 .hidden { display: none !important; }
 .mb-16 { margin-bottom: 16px; } .mt-16 { margin-top: 16px; } .flex { display: flex; } .gap-16 { gap: 16px; } .w-full { width: 100%; }
+
+/* ── ANIMAÇÃO DE RECOLHER/EXPANDIR A BARRA LATERAL ── */
+.sidebar.collapsed { transform: translateX(-100%); }
+.main.expanded { margin-left: 0; }

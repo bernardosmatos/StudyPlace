@@ -18,6 +18,7 @@ const db = getDatabase(app);
 let meusEstudos = [];
 let materiaAtual = null;
 let aulaAtualId = null;
+let meuRascunhoGlobal = ""; 
 
 const periodsList = document.getElementById('periods-list');
 const subjectTitle = document.getElementById('subject-title');
@@ -62,11 +63,15 @@ function customPrompt(titleText, placeholderText = '', defaultValue = '') {
     });
 }
 
-// --- CARREGAR GRADE E MENU ---
+// --- CARREGAR GRADE, RASCUNHO E MENU ---
 async function carregarGrade() {
     try {
         const snapshot = await get(child(ref(db), 'configuracoes/grade'));
         if (snapshot.exists()) meusEstudos = snapshot.val();
+        
+        const snapshotRascunho = await get(child(ref(db), 'configuracoes/rascunho'));
+        if(snapshotRascunho.exists()) meuRascunhoGlobal = snapshotRascunho.val();
+
         renderizarMenu();
     } catch (error) { console.error(error); }
 }
@@ -160,7 +165,6 @@ async function adicionarPeriodo() {
     await set(ref(db, 'configuracoes/grade'), meusEstudos);
     renderizarMenu();
 }
-
 async function editarPeriodo(indexPeriodo) {
     const periodoAntigo = meusEstudos[indexPeriodo].periodo;
     const novoNome = await customPrompt("Renomear Período:", "", periodoAntigo);
@@ -169,7 +173,6 @@ async function editarPeriodo(indexPeriodo) {
     await set(ref(db, 'configuracoes/grade'), meusEstudos);
     renderizarMenu();
 }
-
 async function excluirPeriodo(indexPeriodo) {
     const periodo = meusEstudos[indexPeriodo];
     if (!confirm(`Excluir "${periodo.periodo}" e tudo dentro dele?`)) return;
@@ -183,7 +186,6 @@ async function excluirPeriodo(indexPeriodo) {
     await set(ref(db, 'configuracoes/grade'), meusEstudos);
     renderizarMenu();
 }
-
 async function adicionarMateria(indexPeriodo) {
     const nome = await customPrompt("Nome da nova matéria:", "Ex: Macroeconomia");
     if (!nome) return;
@@ -192,7 +194,6 @@ async function adicionarMateria(indexPeriodo) {
     await set(ref(db, 'configuracoes/grade'), meusEstudos);
     renderizarMenu();
 }
-
 async function editarMateria(indexPeriodo, indexMateria) {
     const materiaAntiga = meusEstudos[indexPeriodo].materias[indexMateria];
     const novoNome = await customPrompt("Renomear Matéria:", "", materiaAntiga);
@@ -213,7 +214,6 @@ async function editarMateria(indexPeriodo, indexMateria) {
     }
     renderizarMenu();
 }
-
 async function excluirMateria(indexPeriodo, indexMateria) {
     const materiaParaExcluir = meusEstudos[indexPeriodo].materias[indexMateria];
     if (!confirm(`Excluir a matéria "${materiaParaExcluir}" e todas as aulas?`)) return;
@@ -237,7 +237,8 @@ function limparAreaPrincipal() {
     lectureTitle.classList.add('hidden');
 }
 
-// --- LÓGICA DE AULAS E NUVEM ---
+
+// --- LÓGICA DE AULAS ---
 async function abrirMateria(materia, periodo, botaoAtivo) {
     materiaAtual = materia;
     aulaAtualId = null;
@@ -261,14 +262,31 @@ async function buscarAulasDaMateria() {
         const snapshot = await get(child(ref(db), `anotacoes/${materiaAtual}`));
         lecturesItemsDiv.innerHTML = '';
         if (snapshot.exists()) {
-            const aulasOrdenadas = Object.entries(snapshot.val()).sort((a, b) => new Date(a[1].ultimaAtualizacao) - new Date(b[1].ultimaAtualizacao));
+            const aulasOrdenadas = Object.entries(snapshot.val()).sort((a, b) => new Date(b[1].ultimaAtualizacao) - new Date(a[1].ultimaAtualizacao));
+            
             for (const [id, dados] of aulasOrdenadas) {
                 if(!dados.titulo) continue; 
-                const badge = document.createElement('div');
-                badge.className = 'badge';
-                badge.textContent = dados.titulo;
-                badge.onclick = () => carregarAula(id, dados, badge);
-                lecturesItemsDiv.appendChild(badge);
+                
+                const dateObj = new Date(dados.ultimaAtualizacao);
+                const dataStr = dateObj.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+                const horaStr = dateObj.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+                const card = document.createElement('div');
+                card.className = 'lecture-card';
+                
+                const timeDiv = document.createElement('div');
+                timeDiv.className = 'lecture-time';
+                timeDiv.innerHTML = `<span>📅 ${dataStr}</span> <span>⏰ ${horaStr}</span>`;
+                
+                const titleDiv = document.createElement('div');
+                titleDiv.className = 'lecture-name';
+                titleDiv.textContent = dados.titulo;
+
+                card.appendChild(timeDiv);
+                card.appendChild(titleDiv);
+                
+                card.onclick = () => carregarAula(id, dados, card);
+                lecturesItemsDiv.appendChild(card);
             }
         } 
         if (lecturesItemsDiv.innerHTML === '') lecturesItemsDiv.innerHTML = '<span class="text-muted">Nenhuma aula.</span>';
@@ -277,7 +295,7 @@ async function buscarAulasDaMateria() {
 
 function carregarAula(id, dados, badgeAtivo) {
     aulaAtualId = id;
-    document.querySelectorAll('.badge').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.lecture-card').forEach(b => b.classList.remove('active'));
     if(badgeAtivo) badgeAtivo.classList.add('active');
     lectureTitle.value = dados.titulo;
     notesArea.innerHTML = dados.conteudo;
@@ -289,7 +307,7 @@ function carregarAula(id, dados, badgeAtivo) {
 
 function iniciarNovaAula() {
     aulaAtualId = push(ref(db, `anotacoes/${materiaAtual}`)).key; 
-    document.querySelectorAll('.badge').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.lecture-card').forEach(b => b.classList.remove('active'));
     const hoje = new Date();
     lectureTitle.value = `${hoje.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })} - `;
     notesArea.innerHTML = '';
@@ -315,10 +333,40 @@ async function salvarAnotacoes() {
     } catch (error) {}
 }
 
+
 // ==========================================
-// SUPER TOOLBAR: FERRAMENTAS E DESIGN
+// SUPER TOOLBAR E RASCUNHO (TEMPLATE)
 // ==========================================
 
+const btnDraft = document.getElementById('btn-draft');
+
+btnDraft.addEventListener('contextmenu', (e) => {
+    e.preventDefault(); 
+    document.getElementById('draft-textarea').value = meuRascunhoGlobal;
+    document.getElementById('draft-modal').classList.remove('hidden');
+});
+
+document.getElementById('draft-cancel').addEventListener('click', () => {
+    document.getElementById('draft-modal').classList.add('hidden');
+});
+
+document.getElementById('draft-confirm').addEventListener('click', async () => {
+    meuRascunhoGlobal = document.getElementById('draft-textarea').value;
+    await set(ref(db, 'configuracoes/rascunho'), meuRascunhoGlobal);
+    document.getElementById('draft-modal').classList.add('hidden');
+});
+
+btnDraft.addEventListener('click', () => {
+    if (!meuRascunhoGlobal || meuRascunhoGlobal.trim() === '') {
+        alert("O seu Rascunho está vazio. Clique com o BOTAO DIREITO neste ícone para configurá-lo primeiro.");
+        return;
+    }
+    notesArea.focus();
+    const rascunhoEmHTML = meuRascunhoGlobal.replace(/\n/g, '<br>');
+    document.execCommand('insertHTML', false, rascunhoEmHTML);
+});
+
+// Formatação Básica
 window.formatarTexto = function(comando, valor = null) {
     notesArea.focus();
     if (comando === 'formatBlock') {
@@ -337,13 +385,11 @@ window.formatarTexto = function(comando, valor = null) {
     document.execCommand(comando, false, valor);
 };
 
-// Alternar visualização "Folha de Caderno"
 window.toggleRuledLines = function() {
     notesArea.classList.toggle('ruled-lines');
     document.getElementById('btn-lines').classList.toggle('active-tool');
 };
 
-// Inserir Hyperlink
 window.inserirLink = async function() {
     const url = await customPrompt("Digite a URL do Link:", "https://...");
     if(url) {
@@ -352,17 +398,14 @@ window.inserirLink = async function() {
     }
 };
 
-// Inserir Checklists
+// --- CORREÇÃO DO CHECKLIST ---
 window.inserirChecklist = function() {
     notesArea.focus();
-    const html = `<div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px; color: var(--text-primary);">
-        <input type="checkbox" style="width: 18px; height: 18px; cursor: pointer; accent-color: var(--gold);">
-        <span contenteditable="true" style="flex: 1; outline: none;">Item da lista...</span>
-    </div>`;
+    // Insere apenas a caixinha interativa inline, permitindo que o usuário digite o próprio texto sem apagar placeholders
+    const html = `<input type="checkbox" style="width: 16px; height: 16px; cursor: pointer; accent-color: var(--gold); margin-right: 6px; vertical-align: middle;">&nbsp;`;
     document.execCommand('insertHTML', false, html);
 };
 
-// Inserir Imagens Locais
 window.inserirImagem = function(event) {
     const arquivo = event.target.files[0];
     if (arquivo) {
@@ -377,7 +420,7 @@ window.inserirImagem = function(event) {
     event.target.value = '';
 };
 
-// Menus Suspensos Globais
+// Dropdowns (Formas Geométricas e Fórmulas)
 function closeAllDropdowns() {
     document.querySelectorAll('.dropdown-menu').forEach(menu => menu.classList.add('hidden'));
 }
@@ -395,7 +438,6 @@ window.toggleShapesMenu = function(event) {
     document.getElementById('shapes-menu').classList.remove('hidden');
 };
 
-// Fórmulas
 const templatesMatematicos = {
     'fracao': `<span class="math-fraction" contenteditable="false"><span class="math-num" contenteditable="true" data-placeholder="x"></span><span class="math-den" contenteditable="true" data-placeholder="y"></span></span>&nbsp;`,
     'raiz': `<span class="math-block" contenteditable="false"><span class="math-symbol">√</span><span class="math-input" contenteditable="true" data-placeholder="x"></span></span>&nbsp;`,
@@ -413,21 +455,15 @@ window.inserirTemplateMath = function(tipo) {
     }
 };
 
-// Formas Geométricas (SVGs Redimensionáveis)
 window.inserirForma = function(tipo) {
     let svg = '';
     let startHeight = '100px';
-    
     if(tipo === 'quadrado') svg = `<rect width="100%" height="100%" fill="var(--gold-dim)"/>`;
     if(tipo === 'circulo') svg = `<circle cx="50%" cy="50%" r="50%" fill="var(--gold-dim)"/>`;
     if(tipo === 'triangulo') svg = `<polygon points="50,0 100,100 0,100" fill="var(--gold-dim)"/>`;
-    if(tipo === 'linha') { 
-        svg = `<line x1="0" y1="50%" x2="100%" y2="50%" stroke="var(--text-primary)" stroke-width="4"/>`; 
-        startHeight = '20px'; 
-    }
+    if(tipo === 'linha') { svg = `<line x1="0" y1="50%" x2="100%" y2="50%" stroke="var(--text-primary)" stroke-width="4"/>`; startHeight = '20px'; }
 
     const html = `&nbsp;<span class="shape-wrapper" contenteditable="false" style="width:100px; height:${startHeight};"><svg width="100%" height="100%" preserveAspectRatio="none">${svg}</svg></span>&nbsp;`;
-    
     notesArea.focus();
     document.execCommand('insertHTML', false, html);
     closeAllDropdowns();
@@ -626,6 +662,12 @@ document.addEventListener('keydown', (e) => {
         activeSelectionBox = null;
         salvarAnotacoes();
     }
+});
+
+// Evento para alternar a barra lateral
+document.getElementById('toggle-sidebar-btn').addEventListener('click', () => {
+    document.querySelector('.sidebar').classList.toggle('collapsed');
+    document.querySelector('.main').classList.toggle('expanded');
 });
 
 document.getElementById('add-period-btn').addEventListener('click', adicionarPeriodo);

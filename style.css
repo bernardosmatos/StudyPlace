@@ -121,6 +121,7 @@ body { font-family: var(--font-dm-sans), sans-serif; background: var(--black); c
 #notes-area { position: relative; background-color: var(--surface); border: 1px solid var(--border); border-radius: 0 0 14px 14px; padding: 30px; color: var(--text-primary); font-size: 1.1rem; line-height: 1.8; outline: none; min-height: 400px; width: 100%; overflow-y: auto; overflow-x: hidden; transition: border-color 0.2s; }
 #notes-area:focus { border-color: var(--gold); }
 #notes-area[contenteditable]:empty::before { content: attr(data-placeholder); color: var(--text-muted); cursor: text; }
+#draft-textarea:empty::before { content: attr(data-placeholder); color: var(--text-muted); cursor: text; }
 
 .ruled-lines { background-image: repeating-linear-gradient(transparent, transparent 31px, var(--border) 31px, var(--border) 32px) !important; background-attachment: local !important; line-height: 32px !important; }
 blockquote { border-left: 4px solid var(--gold); padding: 12px 16px; margin: 16px 0; background: rgba(201,168,76,0.05); border-radius: 0 8px 8px 0; font-style: italic; color: var(--text-secondary); }

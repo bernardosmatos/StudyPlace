@@ -238,7 +238,7 @@ function limparAreaPrincipal() {
 }
 
 
-// --- LÓGICA DE AULAS ---
+// --- LÓGICA DE AULAS (Aulas Anteriores Organizadas por Data) ---
 async function abrirMateria(materia, periodo, botaoAtivo) {
     materiaAtual = materia;
     aulaAtualId = null;
@@ -262,6 +262,7 @@ async function buscarAulasDaMateria() {
         const snapshot = await get(child(ref(db), `anotacoes/${materiaAtual}`));
         lecturesItemsDiv.innerHTML = '';
         if (snapshot.exists()) {
+            // Organizando: as mais RECENTES aparecem primeiro
             const aulasOrdenadas = Object.entries(snapshot.val()).sort((a, b) => new Date(b[1].ultimaAtualizacao) - new Date(a[1].ultimaAtualizacao));
             
             for (const [id, dados] of aulasOrdenadas) {
@@ -318,20 +319,80 @@ function iniciarNovaAula() {
     lectureTitle.focus();
 }
 
-async function salvarAnotacoes() {
+
+// --- AUTO-SAVE & SALVAR MANUAIS ---
+let autoSaveTimeout = null;
+
+function triggerAutoSave() {
     if (!materiaAtual || !aulaAtualId) return;
-    saveStatus.textContent = 'Sincronizando com a nuvem...';
+    saveStatus.textContent = 'Salvando automático...';
+    saveStatus.style.color = 'var(--text-muted)';
+    clearTimeout(autoSaveTimeout);
+    
+    // Salva 2 segundos após o usuário parar de digitar
+    autoSaveTimeout = setTimeout(() => {
+        salvarAnotacoes(true);
+    }, 2000); 
+}
+
+// Escuta os eventos de digitação
+notesArea.addEventListener('input', triggerAutoSave);
+lectureTitle.addEventListener('input', triggerAutoSave);
+
+async function salvarAnotacoes(silencioso = false) {
+    if (!materiaAtual || !aulaAtualId) return;
+    
+    if (!silencioso) {
+        saveStatus.textContent = 'Sincronizando com a nuvem...';
+        saveStatus.style.color = 'var(--success)';
+    }
+
+    const tituloDaAula = lectureTitle.value || 'Aula sem título';
+    const texto = notesArea.innerHTML; 
+    const momentoSalvo = new Date();
+
     try {
         await set(ref(db, `anotacoes/${materiaAtual}/${aulaAtualId}`), {
-            titulo: lectureTitle.value || 'Aula sem título',
-            conteudo: notesArea.innerHTML,
-            ultimaAtualizacao: new Date().toISOString()
+            titulo: tituloDaAula,
+            conteudo: texto,
+            ultimaAtualizacao: momentoSalvo.toISOString()
         });
-        saveStatus.textContent = `✅ Salvo às ${new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
-        setTimeout(() => saveStatus.textContent = '', 5000);
+        
+        const hora = momentoSalvo.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        
+        saveStatus.textContent = silencioso ? `✅ Salvo auto às ${hora}` : `✅ Salvo às ${hora}`;
+        saveStatus.style.color = 'var(--success)';
+        
+        if (!silencioso) {
+            setTimeout(() => saveStatus.textContent = '', 5000);
+        }
         buscarAulasDaMateria(); 
-    } catch (error) {}
+    } catch (error) {
+        saveStatus.textContent = 'Erro ao salvar.';
+        saveStatus.style.color = 'var(--danger)';
+    }
 }
+
+
+// --- LÓGICA DE COLAR (PASTE) INTELIGENTE ---
+function handlePaste(e) {
+    e.preventDefault();
+    let htmlData = (e.originalEvent || e).clipboardData.getData('text/html');
+    let textData = (e.originalEvent || e).clipboardData.getData('text/plain');
+
+    if (htmlData) {
+        // Se já tem HTML (ex: do Word, ou outro site), mantém o HTML
+        document.execCommand('insertHTML', false, htmlData);
+    } else if (textData) {
+        // Se for texto puro (ex: do PDF), transforma quebras de linha em <br> pra não virar uma linha só
+        let formattedText = textData.replace(/\r\n|\n|\r/g, '<br>');
+        document.execCommand('insertHTML', false, formattedText);
+    }
+}
+
+// Aplica a lógica inteligente no Editor e no Rascunho
+notesArea.addEventListener('paste', handlePaste);
+document.getElementById('draft-textarea').addEventListener('paste', handlePaste);
 
 
 // ==========================================
@@ -342,7 +403,7 @@ const btnDraft = document.getElementById('btn-draft');
 
 btnDraft.addEventListener('contextmenu', (e) => {
     e.preventDefault(); 
-    document.getElementById('draft-textarea').value = meuRascunhoGlobal;
+    document.getElementById('draft-textarea').innerHTML = meuRascunhoGlobal;
     document.getElementById('draft-modal').classList.remove('hidden');
 });
 
@@ -351,7 +412,7 @@ document.getElementById('draft-cancel').addEventListener('click', () => {
 });
 
 document.getElementById('draft-confirm').addEventListener('click', async () => {
-    meuRascunhoGlobal = document.getElementById('draft-textarea').value;
+    meuRascunhoGlobal = document.getElementById('draft-textarea').innerHTML;
     await set(ref(db, 'configuracoes/rascunho'), meuRascunhoGlobal);
     document.getElementById('draft-modal').classList.add('hidden');
 });
@@ -362,8 +423,7 @@ btnDraft.addEventListener('click', () => {
         return;
     }
     notesArea.focus();
-    const rascunhoEmHTML = meuRascunhoGlobal.replace(/\n/g, '<br>');
-    document.execCommand('insertHTML', false, rascunhoEmHTML);
+    document.execCommand('insertHTML', false, meuRascunhoGlobal);
 });
 
 // Formatação Básica
@@ -398,10 +458,8 @@ window.inserirLink = async function() {
     }
 };
 
-// --- CORREÇÃO DO CHECKLIST ---
 window.inserirChecklist = function() {
     notesArea.focus();
-    // Insere apenas a caixinha interativa inline, permitindo que o usuário digite o próprio texto sem apagar placeholders
     const html = `<input type="checkbox" style="width: 16px; height: 16px; cursor: pointer; accent-color: var(--gold); margin-right: 6px; vertical-align: middle;">&nbsp;`;
     document.execCommand('insertHTML', false, html);
 };
@@ -480,7 +538,7 @@ function commitPaintSelection() {
     if (activeSelectionBox) {
         activeSelectionBox.classList.remove('active-paint-selection');
         activeSelectionBox = null;
-        salvarAnotacoes();
+        salvarAnotacoes(true); // Salva silenciosamente ao soltar
     }
 }
 
@@ -651,7 +709,7 @@ notesArea.addEventListener('mouseup', () => {
     if (isDraggingSelection || isRotatingBox) {
         isDraggingSelection = false;
         isRotatingBox = false;
-        salvarAnotacoes();
+        salvarAnotacoes(true); // Salva silenciosamente
     }
 });
 
@@ -660,7 +718,7 @@ document.addEventListener('keydown', (e) => {
         e.preventDefault();
         activeSelectionBox.remove();
         activeSelectionBox = null;
-        salvarAnotacoes();
+        salvarAnotacoes(true); // Salva silenciosamente
     }
 });
 

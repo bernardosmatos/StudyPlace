@@ -262,7 +262,6 @@ async function buscarAulasDaMateria() {
         const snapshot = await get(child(ref(db), `anotacoes/${materiaAtual}`));
         lecturesItemsDiv.innerHTML = '';
         if (snapshot.exists()) {
-            // Organizando: as mais RECENTES aparecem primeiro
             const aulasOrdenadas = Object.entries(snapshot.val()).sort((a, b) => new Date(b[1].ultimaAtualizacao) - new Date(a[1].ultimaAtualizacao));
             
             for (const [id, dados] of aulasOrdenadas) {
@@ -329,13 +328,11 @@ function triggerAutoSave() {
     saveStatus.style.color = 'var(--text-muted)';
     clearTimeout(autoSaveTimeout);
     
-    // Salva 2 segundos após o usuário parar de digitar
     autoSaveTimeout = setTimeout(() => {
         salvarAnotacoes(true);
     }, 2000); 
 }
 
-// Escuta os eventos de digitação
 notesArea.addEventListener('input', triggerAutoSave);
 lectureTitle.addEventListener('input', triggerAutoSave);
 
@@ -374,25 +371,98 @@ async function salvarAnotacoes(silencioso = false) {
 }
 
 
-// --- LÓGICA DE COLAR (PASTE) INTELIGENTE ---
+// ==========================================
+// NOVA LÓGICA DE COLAR (INTELIGÊNCIA PARA PDF)
+// ==========================================
 function handlePaste(e) {
     e.preventDefault();
-    let htmlData = (e.originalEvent || e).clipboardData.getData('text/html');
-    let textData = (e.originalEvent || e).clipboardData.getData('text/plain');
+    let clipboardData = e.originalEvent ? e.originalEvent.clipboardData : e.clipboardData;
+    let htmlData = clipboardData.getData('text/html');
+    let textData = clipboardData.getData('text/plain');
+
+    const colarTextoPuro = (texto) => {
+        let linhas = texto.split(/\r\n|\n|\r/);
+        let blocos = [];
+        
+        for (let linha of linhas) {
+            if (linha.trim() === '') {
+                blocos.push({ tipo: 'br' });
+                continue;
+            }
+            
+            let espacos = linha.match(/^\s+/);
+            let recuo = espacos ? espacos[0].replace(/\t/g, '    ').length * 20 : 0; 
+            
+            // Regex detecta se a linha parece começar um subtópico novo (ex: 1., a., ii., -)
+            let isTopico = /^\s*([a-zA-Z0-9]{1,4}[.)]|-|>|•)\s/.test(linha);
+            
+            // INTELIGÊNCIA: Se a linha atual não é um tópico novo e não possui espaços no início,
+            // é quase certeza que o PDF quebrou a frase anterior ao meio. Vamos anexar na linha de cima!
+            if (blocos.length > 0 && blocos[blocos.length - 1].tipo === 'texto') {
+                if (!isTopico && recuo === 0) {
+                    blocos[blocos.length - 1].texto += ' ' + linha.trim();
+                    continue;
+                }
+            }
+            
+            blocos.push({ tipo: 'texto', recuo: recuo, texto: linha.trim() });
+        }
+        
+        let htmlFormatado = blocos.map(b => {
+            if (b.tipo === 'br') return '<br>';
+            if (b.recuo > 0) return `<div style="margin-left: ${b.recuo}px">${b.texto}</div>`;
+            return `<div>${b.texto}</div>`;
+        }).join('');
+        
+        document.execCommand('insertHTML', false, htmlFormatado);
+    };
 
     if (htmlData) {
-        // Se já tem HTML (ex: do Word, ou outro site), mantém o HTML
-        document.execCommand('insertHTML', false, htmlData);
+        let tempDiv = document.createElement('div');
+        tempDiv.innerHTML = htmlData;
+
+        let temEstruturaReal = tempDiv.querySelector('p, br, li, h1, h2, h3, table');
+        
+        if (!temEstruturaReal && textData) {
+            colarTextoPuro(textData);
+            return;
+        }
+
+        let elements = tempDiv.getElementsByTagName('*');
+        for (let i = 0; i < elements.length; i++) {
+            elements[i].removeAttribute('style'); 
+            elements[i].removeAttribute('class');
+            elements[i].removeAttribute('id');
+            elements[i].removeAttribute('bgcolor');
+            elements[i].removeAttribute('color');
+        }
+
+        document.execCommand('insertHTML', false, tempDiv.innerHTML);
     } else if (textData) {
-        // Se for texto puro (ex: do PDF), transforma quebras de linha em <br> pra não virar uma linha só
-        let formattedText = textData.replace(/\r\n|\n|\r/g, '<br>');
-        document.execCommand('insertHTML', false, formattedText);
+        colarTextoPuro(textData);
     }
 }
 
-// Aplica a lógica inteligente no Editor e no Rascunho
 notesArea.addEventListener('paste', handlePaste);
 document.getElementById('draft-textarea').addEventListener('paste', handlePaste);
+
+
+// ==========================================
+// LÓGICA DA TECLA TAB (RECUO/INDENTAÇÃO)
+// ==========================================
+function handleTab(e) {
+    if (e.key === 'Tab') {
+        e.preventDefault(); 
+        if (e.shiftKey) {
+            document.execCommand('outdent', false, null);
+        } else {
+            document.execCommand('indent', false, null);
+        }
+    }
+}
+
+notesArea.addEventListener('keydown', handleTab);
+document.getElementById('draft-textarea').addEventListener('keydown', handleTab);
 
 
 // ==========================================
@@ -538,7 +608,7 @@ function commitPaintSelection() {
     if (activeSelectionBox) {
         activeSelectionBox.classList.remove('active-paint-selection');
         activeSelectionBox = null;
-        salvarAnotacoes(true); // Salva silenciosamente ao soltar
+        salvarAnotacoes(true);
     }
 }
 
@@ -709,7 +779,7 @@ notesArea.addEventListener('mouseup', () => {
     if (isDraggingSelection || isRotatingBox) {
         isDraggingSelection = false;
         isRotatingBox = false;
-        salvarAnotacoes(true); // Salva silenciosamente
+        salvarAnotacoes(true); 
     }
 });
 
@@ -718,11 +788,10 @@ document.addEventListener('keydown', (e) => {
         e.preventDefault();
         activeSelectionBox.remove();
         activeSelectionBox = null;
-        salvarAnotacoes(true); // Salva silenciosamente
+        salvarAnotacoes(true); 
     }
 });
 
-// Evento para alternar a barra lateral
 document.getElementById('toggle-sidebar-btn').addEventListener('click', () => {
     document.querySelector('.sidebar').classList.toggle('collapsed');
     document.querySelector('.main').classList.toggle('expanded');

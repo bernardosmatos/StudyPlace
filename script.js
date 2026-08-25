@@ -276,7 +276,18 @@ async function buscarAulasDaMateria() {
                 
                 const timeDiv = document.createElement('div');
                 timeDiv.className = 'lecture-time';
-                timeDiv.innerHTML = `<span>📅 ${dataStr}</span> <span>⏰ ${horaStr}</span>`;
+                // ADICIONADO: Botão de Lixeira diretamente no card da aula
+                timeDiv.innerHTML = `<span>📅 ${dataStr} &nbsp; ⏰ ${horaStr}</span>`;
+                
+                const deleteBtn = document.createElement('button');
+                deleteBtn.className = 'delete-lecture-btn';
+                deleteBtn.innerHTML = '🗑️';
+                deleteBtn.title = 'Excluir Aula';
+                deleteBtn.onclick = (e) => {
+                    e.stopPropagation(); // Evita que a aula abra ao tentar excluir
+                    excluirAula(id, dados.titulo);
+                };
+                timeDiv.appendChild(deleteBtn);
                 
                 const titleDiv = document.createElement('div');
                 titleDiv.className = 'lecture-name';
@@ -291,6 +302,30 @@ async function buscarAulasDaMateria() {
         } 
         if (lecturesItemsDiv.innerHTML === '') lecturesItemsDiv.innerHTML = '<span class="text-muted">Nenhuma aula.</span>';
     } catch (error) {}
+}
+
+// ADICIONADO: Função para deletar definitivamente a aula
+async function excluirAula(idAula, tituloAula) {
+    if (!confirm(`Tem certeza que deseja excluir permanentemente a aula "${tituloAula}"?`)) return;
+    
+    try {
+        await set(ref(db, `anotacoes/${materiaAtual}/${idAula}`), null);
+        
+        // Se a aula excluída é a que está aberta no editor, a gente limpa a tela
+        if (aulaAtualId === idAula) {
+            lectureTitle.value = '';
+            notesArea.innerHTML = '';
+            lectureTitle.classList.add('hidden');
+            notesArea.classList.add('hidden');
+            document.getElementById('editor-toolbar').classList.add('hidden');
+            saveBtn.classList.add('hidden');
+            aulaAtualId = null;
+        }
+        
+        buscarAulasDaMateria();
+    } catch (error) {
+        console.error("Erro ao excluir aula", error);
+    }
 }
 
 function carregarAula(id, dados, badgeAtivo) {
@@ -393,11 +428,8 @@ function handlePaste(e) {
             let espacos = linha.match(/^\s+/);
             let recuo = espacos ? espacos[0].replace(/\t/g, '    ').length * 20 : 0; 
             
-            // Regex detecta se a linha parece começar um subtópico novo (ex: 1., a., ii., -)
             let isTopico = /^\s*([a-zA-Z0-9]{1,4}[.)]|-|>|•)\s/.test(linha);
             
-            // INTELIGÊNCIA: Se a linha atual não é um tópico novo e não possui espaços no início,
-            // é quase certeza que o PDF quebrou a frase anterior ao meio. Vamos anexar na linha de cima!
             if (blocos.length > 0 && blocos[blocos.length - 1].tipo === 'texto') {
                 if (!isTopico && recuo === 0) {
                     blocos[blocos.length - 1].texto += ' ' + linha.trim();

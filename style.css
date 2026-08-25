@@ -50,7 +50,8 @@ body { font-family: var(--font-dm-sans), sans-serif; background: var(--black); c
 .collapse-icon { font-size: 10px; color: var(--text-muted); transition: transform 0.2s; }
 .collapse-icon.collapsed { transform: rotate(-90deg); }
 
-.nav-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-radius: 10px; cursor: pointer; transition: all 0.15s; color: var(--text-secondary); font-size: 15px; font-weight: 400; border: 1px solid transparent; margin-bottom: 4px; }
+/* ALTERADO: user-select: none transforma em um botão nativo, sem selecionar o texto */
+.nav-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-radius: 10px; cursor: pointer; transition: all 0.15s; color: var(--text-secondary); font-size: 15px; font-weight: 400; border: 1px solid transparent; margin-bottom: 4px; user-select: none; -webkit-user-select: none; }
 .nav-item:hover { background: var(--surface2); color: var(--text-primary); border-color: var(--border); }
 .nav-item.active { background: rgba(201,168,76,0.1); color: var(--gold-light); border-color: var(--border-strong); font-weight: 500; }
 .subject-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -93,18 +94,24 @@ body { font-family: var(--font-dm-sans), sans-serif; background: var(--black); c
 
 /* ── LISTA DE AULAS ORGANIZADA (CARDS) ── */
 .lectures-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; margin-top: 16px; }
-.lecture-card { background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; padding: 16px; cursor: pointer; transition: all 0.2s; display: flex; flex-direction: column; gap: 8px; }
+.lecture-card { background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; padding: 16px; cursor: pointer; transition: all 0.2s; display: flex; flex-direction: column; gap: 8px; position: relative; }
 .lecture-card:hover, .lecture-card.active { border-color: var(--gold); background: rgba(201,168,76,0.05); transform: translateY(-2px); box-shadow: 0 8px 16px rgba(0,0,0,0.3); }
 .lecture-time { font-size: 12px; color: var(--gold-dim); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; display: flex; justify-content: space-between; align-items: center;}
 .lecture-name { font-size: 15px; color: var(--text-primary); font-weight: 500; }
 
+/* ADICIONADO: Estilo do botão de excluir aula no Card */
+.delete-lecture-btn { background: transparent; border: none; cursor: pointer; filter: grayscale(100%); transition: filter 0.2s, transform 0.2s; font-size: 14px; opacity: 0; }
+.lecture-card:hover .delete-lecture-btn { opacity: 1; }
+.delete-lecture-btn:hover { filter: grayscale(0%); transform: scale(1.2); }
+
 /* ── EDITOR DE TEXTO & TOOLBAR AVANÇADA ── */
 .editor-wrapper { display: flex; flex-direction: column; width: 100%; flex: 1; }
 
-/* REVISÃO: Grupos de ferramentas para organização visual */
-.toolbar { display: flex; flex-wrap: wrap; gap: 10px; background-color: var(--surface2); padding: 12px; border: 1px solid var(--border); border-radius: 14px 14px 0 0; border-bottom: none; align-items: center; width: 100%; }
+/* ALTERADO: position: sticky e top: 70px para a barra travar na tela */
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px; background-color: var(--surface2); padding: 12px; border: 1px solid var(--border); border-radius: 14px 14px 0 0; border-bottom: none; align-items: center; width: 100%; position: sticky; top: 70px; z-index: 40; box-shadow: 0 10px 15px rgba(0,0,0,0.2); }
+
 .toolbar-group { display: flex; align-items: center; gap: 4px; padding: 4px; background: rgba(201,168,76,0.03); border-radius: 8px; border: 1px solid rgba(201,168,76,0.1); }
-.toolbar-divider { width: 1px; height: 20px; background-color: var(--border); margin: 0 4px; display: none; /* Omitido pois o grupo resolve visualmente */ }
+.toolbar-divider { width: 1px; height: 20px; background-color: var(--border); margin: 0 4px; display: none; }
 
 .toolbar-btn { background-color: transparent; color: var(--text-secondary); border: 1px solid transparent; padding: 6px 10px; border-radius: 6px; font-size: 16px; cursor: pointer; transition: 0.2s; font-family: inherit; }
 .toolbar-btn:hover { background-color: var(--surface3); color: var(--gold-light); border-color: var(--border); }

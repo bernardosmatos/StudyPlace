@@ -1,0 +1,375 @@
+{
+  "duration": 214,
+  "scenes": {
+    "title": [
+      0,
+      9
+    ],
+    "battle": [
+      9,
+      41
+    ],
+    "arrival": [
+      41,
+      68
+    ],
+    "powers": [
+      68,
+      118
+    ],
+    "final": [
+      118,
+      172
+    ],
+    "credits": [
+      172,
+      184
+    ],
+    "post": [
+      184,
+      214
+    ]
+  },
+  "heroStart": 72,
+  "heroLen": 7.5,
+  "sfx": [
+    {
+      "t": 0.3,
+      "type": "boom",
+      "gain": 0.5
+    },
+    {
+      "t": 1.5,
+      "type": "hit",
+      "gain": 0.7
+    },
+    {
+      "t": 4.0,
+      "type": "glitch",
+      "gain": 0.6
+    },
+    {
+      "t": 4.6,
+      "type": "hit",
+      "gain": 1.0
+    },
+    {
+      "t": 4.6,
+      "type": "boom",
+      "gain": 0.8
+    },
+    {
+      "t": 9.0,
+      "type": "whoosh",
+      "gain": 0.4
+    },
+    {
+      "t": 12.0,
+      "type": "thud",
+      "gain": 0.6
+    },
+    {
+      "t": 14.5,
+      "type": "clang",
+      "gain": 0.5
+    },
+    {
+      "t": 17.0,
+      "type": "thud",
+      "gain": 0.5
+    },
+    {
+      "t": 20.0,
+      "type": "doomrise",
+      "gain": 0.8,
+      "dur": 7.5
+    },
+    {
+      "t": 27.5,
+      "type": "explosion",
+      "gain": 1.0
+    },
+    {
+      "t": 31.0,
+      "type": "glug",
+      "gain": 1.0,
+      "dur": 3.0
+    },
+    {
+      "t": 35.5,
+      "type": "portal",
+      "gain": 0.8,
+      "dur": 5.5
+    },
+    {
+      "t": 37.0,
+      "type": "hit",
+      "gain": 0.6
+    },
+    {
+      "t": 47.5,
+      "type": "hit",
+      "gain": 0.9
+    },
+    {
+      "t": 47.5,
+      "type": "boom",
+      "gain": 0.7
+    },
+    {
+      "t": 61.0,
+      "type": "whoosh",
+      "gain": 0.5
+    },
+    {
+      "t": 61.5,
+      "type": "hit",
+      "gain": 1.0
+    },
+    {
+      "t": 61.5,
+      "type": "explosion",
+      "gain": 0.5
+    },
+    {
+      "t": 64.5,
+      "type": "boom",
+      "gain": 0.6
+    },
+    {
+      "t": 68.0,
+      "type": "whoosh",
+      "gain": 0.5
+    },
+    {
+      "t": 69.0,
+      "type": "portal",
+      "gain": 0.5,
+      "dur": 3.0
+    },
+    {
+      "t": 72.0,
+      "type": "whoosh",
+      "gain": 0.6
+    },
+    {
+      "t": 76.4,
+      "type": "ice",
+      "gain": 0.9
+    },
+    {
+      "t": 79.5,
+      "type": "whoosh",
+      "gain": 0.6
+    },
+    {
+      "t": 83.9,
+      "type": "hit",
+      "gain": 0.9
+    },
+    {
+      "t": 83.9,
+      "type": "explosion",
+      "gain": 0.5
+    },
+    {
+      "t": 87.0,
+      "type": "whoosh",
+      "gain": 0.6
+    },
+    {
+      "t": 91.4,
+      "type": "fire",
+      "gain": 0.9
+    },
+    {
+      "t": 94.5,
+      "type": "whoosh",
+      "gain": 0.6
+    },
+    {
+      "t": 98.9,
+      "type": "hit",
+      "gain": 0.9
+    },
+    {
+      "t": 98.9,
+      "type": "boom",
+      "gain": 0.6
+    },
+    {
+      "t": 102.0,
+      "type": "whoosh",
+      "gain": 0.6
+    },
+    {
+      "t": 103.0,
+      "type": "roar",
+      "gain": 0.8
+    },
+    {
+      "t": 106.4,
+      "type": "hit",
+      "gain": 0.9
+    },
+    {
+      "t": 106.4,
+      "type": "explosion",
+      "gain": 0.5
+    },
+    {
+      "t": 109.5,
+      "type": "whoosh",
+      "gain": 0.6
+    },
+    {
+      "t": 113.9,
+      "type": "laser",
+      "gain": 0.8
+    },
+    {
+      "t": 113.9,
+      "type": "hit",
+      "gain": 0.7
+    },
+    {
+      "t": 118.0,
+      "type": "boom",
+      "gain": 0.6
+    },
+    {
+      "t": 120.5,
+      "type": "crack",
+      "gain": 0.8
+    },
+    {
+      "t": 122.0,
+      "type": "crack",
+      "gain": 0.6
+    },
+    {
+      "t": 123.8,
+      "type": "crack",
+      "gain": 0.7
+    },
+    {
+      "t": 126.5,
+      "type": "heart",
+      "gain": 0.8,
+      "dur": 4.5
+    },
+    {
+      "t": 132.5,
+      "type": "clac",
+      "gain": 1.0
+    },
+    {
+      "t": 134.5,
+      "type": "riser",
+      "gain": 0.7,
+      "dur": 12.8
+    },
+    {
+      "t": 136.5,
+      "type": "fire",
+      "gain": 0.5
+    },
+    {
+      "t": 137.5,
+      "type": "whoosh",
+      "gain": 0.5
+    },
+    {
+      "t": 138.5,
+      "type": "roar",
+      "gain": 0.6
+    },
+    {
+      "t": 139.5,
+      "type": "laser",
+      "gain": 0.5
+    },
+    {
+      "t": 144.0,
+      "type": "hit",
+      "gain": 0.6
+    },
+    {
+      "t": 147.3,
+      "type": "hit",
+      "gain": 1.0
+    },
+    {
+      "t": 147.3,
+      "type": "boom",
+      "gain": 0.9
+    },
+    {
+      "t": 149.5,
+      "type": "hit",
+      "gain": 0.8
+    },
+    {
+      "t": 151.0,
+      "type": "laser",
+      "gain": 1.0
+    },
+    {
+      "t": 151.0,
+      "type": "riser",
+      "gain": 0.6,
+      "dur": 3.0
+    },
+    {
+      "t": 154.0,
+      "type": "mega",
+      "gain": 1.0
+    },
+    {
+      "t": 167.2,
+      "type": "hit",
+      "gain": 0.9
+    },
+    {
+      "t": 167.2,
+      "type": "boom",
+      "gain": 0.7
+    },
+    {
+      "t": 184.0,
+      "type": "whoosh",
+      "gain": 0.4
+    },
+    {
+      "t": 191.0,
+      "type": "bottle",
+      "gain": 0.7
+    },
+    {
+      "t": 200.0,
+      "type": "riser",
+      "gain": 0.4,
+      "dur": 3.0
+    },
+    {
+      "t": 203.0,
+      "type": "hit",
+      "gain": 1.0
+    },
+    {
+      "t": 203.0,
+      "type": "boom",
+      "gain": 0.9
+    },
+    {
+      "t": 206.5,
+      "type": "hit",
+      "gain": 0.6
+    },
+    {
+      "t": 211.0,
+      "type": "boom",
+      "gain": 0.8
+    }
+  ]
+}

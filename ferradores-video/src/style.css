@@ -1,0 +1,170 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; background: #000; overflow: hidden; }
+body { font-family: Inter, sans-serif; color: #fff; }
+
+.stage {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background: #000;
+  transform-origin: 0 0;
+}
+body.preview .stage { transform: scale(var(--fit)); cursor: pointer; }
+
+.scene { position: absolute; inset: 0; overflow: hidden; }
+
+.lb { position: absolute; left: 0; right: 0; background: #000; z-index: 60; }
+
+/* ---------- tipografia comum ---------- */
+.center-col {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center;
+}
+.row { position: absolute; left: 0; right: 0; text-align: center; }
+
+.kicker {
+  position: absolute; left: 0; right: 0; text-align: center;
+  font-family: 'Bebas Neue'; font-size: 34px; color: #c9b27a;
+}
+.old-title {
+  font-family: Anton; font-size: 150px; letter-spacing: 0.04em; line-height: 1;
+}
+.metal {
+  background: linear-gradient(180deg, #ffffff 0%, #c9ced6 40%, #6d737c 52%, #d9dde3 70%, #8a9099 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 6px 20px rgba(0,0,0,.8));
+}
+.strike {
+  position: absolute; left: 50%; top: 50%; width: 1300px; height: 22px; margin-left: -650px; margin-top: -11px;
+  background: #ff1744; transform-origin: left center; rotate: -4deg;
+  box-shadow: 0 0 30px #ff1744, 0 0 80px #ff1744;
+}
+.logo {
+  font-family: Anton; font-size: 230px; line-height: 1; letter-spacing: 0.03em;
+  background: linear-gradient(100deg, #46b3ff 0%, #bfe8ff 30%, #ffffff 48%, #ffd36b 62%, #ffc23d 80%, #ff9a1f 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 30px rgba(120,180,255,.6)) drop-shadow(0 0 80px rgba(255,190,80,.4));
+}
+.logo-sub { font-family: 'Bebas Neue'; font-size: 58px; color: #fff; text-shadow: 0 0 20px rgba(255,200,120,.8); }
+
+/* ---------- legendas ---------- */
+.sub {
+  position: absolute; left: 140px; right: 140px; text-align: center; z-index: 40;
+}
+.sub-who {
+  font-family: 'Bebas Neue'; font-size: 34px; letter-spacing: 0.18em; margin-bottom: 6px;
+  text-shadow: 0 0 12px currentColor;
+}
+.sub-text {
+  position: relative; display: inline-block; font-weight: 700; line-height: 1.25;
+  text-shadow: 0 3px 10px #000, 0 0 30px rgba(0,0,0,.9);
+}
+.sub-ghost { visibility: hidden; }
+.sub-live { position: absolute; left: 0; top: 0; right: 0; }
+
+.narr {
+  position: absolute; z-index: 40; font-style: italic; color: #f0e6d0; max-width: 1680px;
+  text-shadow: 0 2px 8px #000, 0 0 24px rgba(0,0,0,.9);
+}
+.narr-ghost { visibility: hidden; }
+.narr-live { position: absolute; left: 0; top: 0; right: 0; }
+.narr[style*="text-align: center"] .narr-live { text-align: center; }
+.narr-plain { font-style: italic; font-size: 36px; color: #e9ddff; text-shadow: 0 2px 10px #000; }
+
+.chapter {
+  position: absolute; inset: 0; z-index: 45;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: radial-gradient(circle, rgba(0,0,0,.55), rgba(0,0,0,.85));
+}
+.chapter-num { font-family: 'Bebas Neue'; font-size: 44px; }
+.chapter-line { width: 640px; height: 4px; margin: 18px 0 22px; box-shadow: 0 0 20px currentColor; }
+.chapter-title { font-family: Anton; font-size: 110px; letter-spacing: 0.02em; text-shadow: 0 0 40px rgba(0,0,0,.9); }
+
+.slam {
+  position: absolute; left: 0; right: 0; z-index: 42; text-align: center; transform: translateY(-50%);
+  display: flex; flex-direction: column; align-items: center;
+}
+.slam > div:first-child { line-height: 1.05; white-space: nowrap; }
+.slam-sub { font-family: 'Bebas Neue'; font-size: 46px; letter-spacing: 0.3em; margin-top: 10px; text-shadow: 0 0 20px currentColor; }
+
+/* ---------- cena 1 ---------- */
+.panel {
+  position: absolute; top: 210px; width: 480px; height: 560px; z-index: 30;
+  background: linear-gradient(180deg, rgba(30,10,12,.9), rgba(8,4,6,.95));
+  border: 3px solid #5a2a22; box-shadow: 0 30px 80px rgba(0,0,0,.8), inset 0 0 60px rgba(255,80,40,.15);
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 30px;
+}
+.panel-art { flex: 1; display: flex; align-items: center; justify-content: center; }
+.panel-label { font-family: Inter; font-style: italic; font-size: 30px; text-align: center; color: #f0e6d0; }
+.doom-stand { position: absolute; left: 875px; top: 362px; width: 250px; }
+.portal-horizon { position: absolute; left: 640px; top: 400px; }
+.glug {
+  position: absolute; left: 0; right: 0; top: 380px; text-align: center;
+  font-family: Anton; font-size: 210px; letter-spacing: 0.02em;
+  filter: drop-shadow(0 0 30px rgba(255,180,60,.7));
+}
+.glug > span {
+  background: linear-gradient(180deg, #fff6d8 0%, #ffd36b 35%, #e08a00 70%, #7a3d00 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.portal-title { font-family: Anton; font-size: 120px; color: #fff; text-shadow: 0 0 30px #6cc4ff, 0 0 80px #46b3ff; }
+
+/* ---------- cena 2 ---------- */
+.tag {
+  position: absolute; top: 300px; width: 460px; z-index: 30; padding: 22px 26px;
+  background: rgba(4,8,20,.75); border-left: 6px solid; backdrop-filter: blur(4px);
+}
+.tag-title { font-family: 'Bebas Neue'; font-size: 44px; letter-spacing: 0.1em; }
+.tag-text { font-size: 28px; line-height: 1.3; }
+.arm { position: absolute; top: 470px; height: 110px; width: 900px; border-radius: 60px; }
+.arm-l { left: 0; background: linear-gradient(90deg, #031024, #0c2a5c); box-shadow: 0 0 40px #46b3ff, inset 0 0 30px rgba(120,190,255,.5); }
+.arm-r { right: 0; background: repeating-linear-gradient(45deg, #8a0f12 0 26px, #6d0a0d 26px 30px); box-shadow: 0 0 30px #ff3b3b; }
+.arm .hand { position: absolute; top: -10px; width: 150px; height: 130px; border-radius: 50px; }
+.arm-l .hand { right: -50px; background: #0c2a5c; box-shadow: 0 0 30px #46b3ff; }
+.arm-r .hand { left: -50px; background: #a3161a; }
+
+/* ---------- cena 3 ---------- */
+.hero-text {
+  position: absolute; left: 960px; top: 0; width: 900px; height: 1080px;
+  display: flex; flex-direction: column; justify-content: center; padding-right: 40px;
+}
+.hero-index { font-family: 'Bebas Neue'; font-size: 36px; letter-spacing: 0.3em; }
+.hero-name { font-family: Anton; font-size: 128px; line-height: 1; margin: 6px 0 4px; white-space: nowrap; }
+.hero-title { font-family: 'Bebas Neue'; font-size: 66px; line-height: 1; margin-bottom: 36px; white-space: nowrap; }
+.hero-lines { display: flex; flex-direction: column; gap: 14px; margin-bottom: 40px; }
+.hero-line { font-size: 31px; line-height: 1.3; padding-left: 20px; border-left: 4px solid; color: #eee; }
+.hero-golpe-label { font-family: 'Bebas Neue'; font-size: 32px; letter-spacing: 0.4em; color: #aaa; }
+.hero-golpe { font-family: Anton; font-size: 96px; line-height: 1.1; transform-origin: left center; white-space: nowrap; }
+
+/* ---------- cena 4 ---------- */
+.look-name { position: absolute; bottom: 130px; font-family: Anton; font-size: 90px; text-shadow: 0 0 30px currentColor; }
+.montage-text {
+  position: absolute; left: 80px; right: 80px; bottom: 150px; text-align: center;
+  font-family: Anton; font-size: 82px; line-height: 1.1;
+}
+.lineup {
+  position: absolute; left: 0; right: 0; top: 430px; display: flex; justify-content: center; gap: 60px; align-items: flex-end;
+}
+.happy-hour {
+  font-family: Anton; font-size: 170px; line-height: 1;
+  background: linear-gradient(90deg, #46b3ff, #ffc23d, #ff2d5e, #3dffc0);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 30px rgba(255,255,255,.6));
+}
+.six-bar { position: absolute; left: 460px; top: 676px; width: 1000px; height: 10px; display: flex; }
+.six-bar > div { flex: 1; box-shadow: 0 0 20px currentColor; }
+
+/* ---------- créditos ---------- */
+.credits { position: absolute; left: 0; right: 0; top: 0; display: flex; flex-direction: column; align-items: center; gap: 22px; }
+.credits-logo { font-family: Anton; font-size: 120px; margin-bottom: 30px; color: #fff; text-shadow: 0 0 40px #8a6cff; }
+.credits-h { font-family: 'Bebas Neue'; font-size: 40px; letter-spacing: 0.4em; color: #9a8cb8; margin-top: 40px; }
+.credits-r { display: grid; grid-template-columns: 700px 700px; gap: 40px; font-size: 34px; }
+.credits-role { text-align: right; font-family: 'Bebas Neue'; font-size: 40px; letter-spacing: 0.08em; }
+.credits-name { text-align: left; font-weight: 700; }
+.credits-s { font-style: italic; font-size: 30px; color: #c8bde0; margin-top: 30px; }
+
+/* ---------- pós-créditos ---------- */
+.returns { font-family: Cinzel; font-size: 60px; color: #ffb366; letter-spacing: 0.08em; }
+.returns-title { font-family: Anton; font-size: 140px; color: #fff; margin-top: 10px; text-shadow: 0 0 40px #ff7a00, 0 0 100px #ff5a00; }
